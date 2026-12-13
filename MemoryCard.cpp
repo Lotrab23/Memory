@@ -10,9 +10,16 @@
 void MemoryCard::SetColor() {
     color = GetColorFromInt(cardId);
 }
+
 glm::vec4 MemoryCard::GetColor() {
-    return color;
+    if (hidden) {
+        return hiddenColor;
+    }
+    else {
+        return color;
+    }
 }
+
 
 glm::vec4 MemoryCard::GetColorFromInt(int num) {
     switch (num) {
@@ -33,6 +40,15 @@ glm::vec4 MemoryCard::GetColorFromInt(int num) {
             break;
         case 6:
             return glm::vec4(1.0f, 0.0f, 1.0f, 1.0f);
+            break;
+        case 7:
+            return glm::vec4(1.0f, 0.702f, 0.f, 1.0f);
+            break;
+        case 8:
+            return glm::vec4(0.502f, 0.243f, 0.459f, 1.0f);
+            break;
+        case 9:
+            return glm::vec4(1.f, 0.408f, 0.0f, 1.0f);
             break;
     }
 }

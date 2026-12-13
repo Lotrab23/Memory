@@ -16,6 +16,8 @@ add_executable(Memory
         MemoryCard.h
         InitClass.cpp
         InitClass.h
+        GameManager.cpp
+        GameManager.h
 )
 
 target_link_libraries(Memory glfw3 opengl32 gdi32)

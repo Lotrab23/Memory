@@ -15,10 +15,12 @@ public:
 
     void SetColor();
     glm::vec4 GetColor();
-
+    void Hide() {hidden = true;};
+    void Show() {hidden = false;};
 private:
     glm::vec4 color;
-
+    bool hidden {true};
+    glm::vec4 hiddenColor = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
     glm::vec4 GetColorFromInt(int num);
 
 };

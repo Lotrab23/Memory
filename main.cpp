@@ -8,16 +8,15 @@
 #include <ctime>
 
 #include <map>
+
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 
 #include "MemoryCard.h"
 #include "InitClass.h"
+#include "GameManager.h"
 
-static int x;
-static int y;
-
-
+GameManager gameManager;
 glm::vec2 mouseToOrthoBottomLeft(double mouseX, double mouseY, float screenW, float screenH, float orthoW, float orthoH) {
     float x = (static_cast<float>(mouseX) / screenW) * orthoW;
     float y = (1.0f - (static_cast<float>(mouseY) / screenH)) * orthoH; // Flip Y
@@ -30,14 +29,14 @@ void MouseButtonCallback(GLFWwindow* window, int button, int action, int mods) {
         glfwGetCursorPos(window, &xpos, &ypos);
         glfwGetWindowSize(window, &windowWidth, &windowHeight);
         glm::vec2 pos = mouseToOrthoBottomLeft(xpos, ypos, windowWidth, windowHeight, 1920, 1080);
-        std::cout << pos.x << " " << pos.y << std::endl;
-        if ((pos.x >= 150 && pos.x <= 140 + 160 * x && static_cast<int>(pos.x - 150) % 160 <= 150) && (pos.y >= 150 && pos.y <= 140 + 160 * y && static_cast<int>(pos.y - 150) % 160 <= 150)) {
-            std::cout << static_cast<int>(pos.x - 150) / 160 << " " << static_cast<int>(pos.y - 150) / 160 << std::endl;
+        if ((pos.x >= 150 && pos.x <= 140 + 160 * gameManager.s_CardsInRow && static_cast<int>(pos.x - 150) % 160 <= 150) && (pos.y >= 150 && pos.y <= 140 + 160 * gameManager.s_CardsInColumn && static_cast<int>(pos.y - 150) % 160 <= 150)) {
+            gameManager.SquareClicked(static_cast<int>(pos.x - 150) / 160, static_cast<int>(pos.y - 150) / 160);
         }
     }
 }
 
 int main() {
+
     GLFWwindow* window;
     if (!glfwInit())
         return -1;
@@ -98,62 +97,18 @@ int main() {
     glm::mat4 model = glm::translate(glm::mat4 (1.0f), glm::vec3(100/ sizeMulti + 50, 100/sizeMulti, 0));
     glm::mat4 mvp = proj * model;
 
-
-
-
-
-
-    time_t timestamp;
-    time(&timestamp);
-    std::default_random_engine generator;
-    generator.seed(timestamp);
-    std::uniform_int_distribution<int> distribution(1,6);
-
-    std::map<int, int> generated;
-    for (int i = 1; i <= 6; i++) {
-        generated[i] = 0;
-    }
-    int Cards[4][3];
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 3; j++) {
-            while (true)
-            {
-                int roll = distribution(generator);
-                std::cout << roll << std::endl;
-                if (generated.find(roll)->second == 2) {
-                }
-                else {
-                    Cards[i][j] = roll;
-                    generated.find(roll)->second++;
-                    break;
-                }
-            }
-        }
-    }
-    MemoryCard memoryCards[4][3];
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 3; j++) {
-            memoryCards[i][j].position = glm::vec3(150 * (i+1) + (10*(i)), (150 * (j+1)) + (10*(j)), 0);
-            memoryCards[i][j].cardId = Cards[i][j];
-            memoryCards[i][j].SetColor();
-        }
-    }
-    x = 4;
-    y = 3;
-
-    std::cout << memoryCards[0][1].position[0] << std::endl;
-    std::cout << memoryCards[0][1].position[1] << std::endl;
+    gameManager.Setup();
     while (!glfwWindowShouldClose(window))
     {
         glUseProgram(shader);
         glBindVertexArray(vao);
 
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 3; j++) {
-                model = glm::translate(glm::mat4 (1.0f), memoryCards[i][j].position);
+        for (int i = 0; i < gameManager.s_CardsInRow; i++) {
+            for (int j = 0; j < gameManager.s_CardsInColumn; j++) {
+                model = glm::translate(glm::mat4 (1.0f), gameManager.Cards[i][j].position);
                 mvp = proj * model;
                 GLCall(glUniformMatrix4fv(glGetUniformLocation(shader, "u_MVP"), 1, GL_FALSE, &mvp[0][0]));
-                GLCall(glUniform4f(glGetUniformLocation(shader, "u_Color"), memoryCards[i][j].GetColor()[0], memoryCards[i][j].GetColor()[1], memoryCards[i][j].GetColor()[2], memoryCards[i][j].GetColor()[3]));
+                GLCall(glUniform4f(glGetUniformLocation(shader, "u_Color"), gameManager.Cards[i][j].GetColor()[0], gameManager.Cards[i][j].GetColor()[1], gameManager.Cards[i][j].GetColor()[2], gameManager.Cards[i][j].GetColor()[3]));
                 glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
             }
         }
