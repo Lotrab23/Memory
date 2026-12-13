@@ -15,11 +15,12 @@ public:
 
     void SetColor();
     glm::vec4 GetColor();
+
 private:
     glm::vec4 color;
 
-
     glm::vec4 GetColorFromInt(int num);
+
 };
 
 

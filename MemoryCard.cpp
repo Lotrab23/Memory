@@ -4,6 +4,9 @@
 
 #include "MemoryCard.h"
 
+#include "glm/fwd.hpp"
+#include "glm/ext/matrix_transform.hpp"
+
 void MemoryCard::SetColor() {
     color = GetColorFromInt(cardId);
 }

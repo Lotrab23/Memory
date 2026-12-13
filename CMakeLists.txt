@@ -9,7 +9,6 @@ include_directories(${PROJECT_SOURCE_DIR}/Dependencies/GLAD/include)
 include_directories(${PROJECT_SOURCE_DIR}/Dependencies)
 link_directories(${PROJECT_SOURCE_DIR}/Dependencies/GLFW/lib-mingw-w64)
 
-
 add_executable(Memory
         main.cpp
         ${PROJECT_SOURCE_DIR}/Dependencies/GLAD/src/gl.c

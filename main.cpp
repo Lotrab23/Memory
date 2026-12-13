@@ -13,14 +13,30 @@
 
 #include "MemoryCard.h"
 #include "InitClass.h"
+
+static int x;
+static int y;
+
+
+glm::vec2 mouseToOrthoBottomLeft(double mouseX, double mouseY, float screenW, float screenH, float orthoW, float orthoH) {
+    float x = (static_cast<float>(mouseX) / screenW) * orthoW;
+    float y = (1.0f - (static_cast<float>(mouseY) / screenH)) * orthoH; // Flip Y
+    return glm::vec2(x, y);
+}
 void MouseButtonCallback(GLFWwindow* window, int button, int action, int mods) {
     double xpos, ypos;
+    int windowWidth, windowHeight;
     if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
         glfwGetCursorPos(window, &xpos, &ypos);
-        std::cout << xpos << " " << 1080- ypos << std::endl;
+        glfwGetWindowSize(window, &windowWidth, &windowHeight);
+        glm::vec2 pos = mouseToOrthoBottomLeft(xpos, ypos, windowWidth, windowHeight, 1920, 1080);
+        std::cout << pos.x << " " << pos.y << std::endl;
+        if ((pos.x >= 150 && pos.x <= 140 + 160 * x && static_cast<int>(pos.x - 150) % 160 <= 150) && (pos.y >= 150 && pos.y <= 140 + 160 * y && static_cast<int>(pos.y - 150) % 160 <= 150)) {
+            std::cout << static_cast<int>(pos.x - 150) / 160 << " " << static_cast<int>(pos.y - 150) / 160 << std::endl;
+        }
     }
-
 }
+
 int main() {
     GLFWwindow* window;
     if (!glfwInit())
@@ -49,47 +65,6 @@ int main() {
          150.f, 150.f, 1.f, 1.f,
          0.f,   150.f, 0.f, 1.f
     };
-    time_t timestamp;
-    time(&timestamp);
-    std::default_random_engine generator;
-    generator.seed(timestamp);
-    std::uniform_int_distribution<int> distribution(1,6);
-
-    std::map<int, int> generated;
-    for (int i = 1; i <= 6; i++) {
-        generated[i] = 0;
-    }
-    int Cards[4][3];
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 3; j++) {
-            while (true)
-            {
-                int roll = distribution(generator);
-                std::cout << roll << std::endl;
-                if (generated.find(roll)->second == 2) {
-                }
-                else {
-                    Cards[i][j] = roll;
-                    generated.find(roll)->second++;
-                    break;
-                }
-            }
-        }
-    }
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 3; j++) {
-            std::cout << Cards[i][j] << " ";
-        }
-        std::cout << std::endl;
-    }
-    MemoryCard memoryCards[4][3];
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 3; j++) {
-            memoryCards[i][j].position = glm::vec3(150 * (i+1) + (10*(i)), (150 * (j+1)) + (10*(j)), 0);
-            memoryCards[i][j].cardId = Cards[i][j];
-            memoryCards[i][j].SetColor();
-        }
-    }
     GLuint vao;
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
@@ -122,8 +97,52 @@ int main() {
 
     glm::mat4 model = glm::translate(glm::mat4 (1.0f), glm::vec3(100/ sizeMulti + 50, 100/sizeMulti, 0));
     glm::mat4 mvp = proj * model;
-    //GLCall(glUniform4f(0, , v1, v2, v3));
 
+
+
+
+
+
+    time_t timestamp;
+    time(&timestamp);
+    std::default_random_engine generator;
+    generator.seed(timestamp);
+    std::uniform_int_distribution<int> distribution(1,6);
+
+    std::map<int, int> generated;
+    for (int i = 1; i <= 6; i++) {
+        generated[i] = 0;
+    }
+    int Cards[4][3];
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 3; j++) {
+            while (true)
+            {
+                int roll = distribution(generator);
+                std::cout << roll << std::endl;
+                if (generated.find(roll)->second == 2) {
+                }
+                else {
+                    Cards[i][j] = roll;
+                    generated.find(roll)->second++;
+                    break;
+                }
+            }
+        }
+    }
+    MemoryCard memoryCards[4][3];
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 3; j++) {
+            memoryCards[i][j].position = glm::vec3(150 * (i+1) + (10*(i)), (150 * (j+1)) + (10*(j)), 0);
+            memoryCards[i][j].cardId = Cards[i][j];
+            memoryCards[i][j].SetColor();
+        }
+    }
+    x = 4;
+    y = 3;
+
+    std::cout << memoryCards[0][1].position[0] << std::endl;
+    std::cout << memoryCards[0][1].position[1] << std::endl;
     while (!glfwWindowShouldClose(window))
     {
         glUseProgram(shader);
