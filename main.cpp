@@ -4,13 +4,14 @@
 #include <iostream>
 #include <sstream>
 #include <fstream>
-#include <random>
-#include <ctime>
-
-#include <map>
 
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
+
+#include "imgui/imgui.h"
+#include "imgui/imgui_impl_glfw.h"
+#include "imgui/imgui_impl_opengl3.h"
+#include "imgui/imgui_internal.h"
 
 #include "MemoryCard.h"
 #include "InitClass.h"
@@ -28,7 +29,7 @@ void MouseButtonCallback(GLFWwindow* window, int button, int action, int mods) {
     if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
         glfwGetCursorPos(window, &xpos, &ypos);
         glfwGetWindowSize(window, &windowWidth, &windowHeight);
-        glm::vec2 pos = mouseToOrthoBottomLeft(xpos, ypos, windowWidth, windowHeight, 1920, 1080);
+        glm::vec2 pos = mouseToOrthoBottomLeft(xpos, ypos, windowWidth, windowHeight, windowWidth, windowHeight);
         if ((pos.x >= 150 && pos.x <= 140 + 160 * gameManager.s_CardsInRow && static_cast<int>(pos.x - 150) % 160 <= 150) && (pos.y >= 150 && pos.y <= 140 + 160 * gameManager.s_CardsInColumn && static_cast<int>(pos.y - 150) % 160 <= 150)) {
             gameManager.SquareClicked(static_cast<int>(pos.x - 150) / 160, static_cast<int>(pos.y - 150) / 160);
         }
@@ -60,6 +61,14 @@ int main() {
         std::cout << "Failed to initialize GLAD" << std::endl;
         return -1;
     }
+
+
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO(); (void)io;
+    ImGui_ImplOpenGL3_Init();
+    ImGui_ImplGlfw_InitForOpenGL(window, true);
+    ImGui::StyleColorsDark();
+
 
     float position[16] = {
          0.f,  -0.f,   0.f, 0.f,
@@ -101,14 +110,27 @@ int main() {
     glm::mat4 mvp = proj * model;
 
     gameManager.Setup();
+
+    int NewGameRows, NewGameCollumns;
+
     while (!glfwWindowShouldClose(window))
     {
+        glClear(GL_COLOR_BUFFER_BIT);
+
         glUseProgram(shader);
         glBindVertexArray(vao);
         glfwGetWindowSize(window, &windowWidth, &windowHeight);
         proj = glm::ortho(0.0f, windowWidth / sizeMulti, 0.0f , windowHeight/sizeMulti);
 
         glViewport(0, 0, windowWidth, windowHeight);
+
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+
+
+
+
         for (int i = 0; i < gameManager.s_CardsInRow; i++) {
             for (int j = 0; j < gameManager.s_CardsInColumn; j++) {
                 model = glm::translate(glm::mat4 (1.0f), gameManager.Cards[i][j]->position);
@@ -116,12 +138,41 @@ int main() {
                 GLCall(glUniformMatrix4fv(glGetUniformLocation(shader, "u_MVP"), 1, GL_FALSE, &mvp[0][0]));
                 GLCall(glUniform4f(glGetUniformLocation(shader, "u_Color"), gameManager.Cards[i][j]->GetColor()[0], gameManager.Cards[i][j]->GetColor()[1], gameManager.Cards[i][j]->GetColor()[2], gameManager.Cards[i][j]->GetColor()[3]));
                 glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
+                gameManager.Cards[i][j]->DisplayNumber(mvp);
             }
         }
+
+
+
+
+        ImGuiViewport* viewport = ImGui::GetMainViewport();
+        ImVec2 NewGameButtonPos = ImVec2(viewport->WorkPos.x + 20.0f,
+                             viewport->WorkPos.y + 50.0f);
+        ImGui::SetNextWindowPos(NewGameButtonPos, ImGuiCond_Always, ImVec2(0.f, 0.f));
+        ImGui::Begin("New Game", nullptr, ImGuiWindowFlags_AlwaysAutoResize |ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | !ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar);
+        if (ImGui::Button("New Game", ImVec2(100.f, 100.f))) {
+            gameManager.NewGame(NewGameRows, NewGameCollumns);
+        }
+        ImGui::End();
+
+
+        ImVec2 SizeSlidersPos = ImVec2(viewport->WorkPos.x + 20.0f,
+                             viewport->WorkPos.y + 160.0f);
+        ImGui::SetNextWindowPos(SizeSlidersPos, ImGuiCond_Always, ImVec2(0.f, 0.f));
+        ImGui::Begin("Sliders", nullptr, ImGuiWindowFlags_AlwaysAutoResize |ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | !ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar);
+        ImGui::SliderInt("Rows", &NewGameRows, 1, 10);
+        ImGui::SliderInt("Collumns", &NewGameCollumns, 1, 10);
+        ImGui::End();
+
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
         glfwSwapBuffers(window);
         glfwPollEvents();
-
     }
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
     glfwTerminate();
     return 0;
 }

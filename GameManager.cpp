@@ -55,6 +55,14 @@ void GameManager::Setup() {
     }
 
 }
+void GameManager::NewGame(int NewGameRows, int NewGameColumns) {
+    s_CardsInColumn = NewGameRows;
+    s_CardsInRow = NewGameColumns;
+    currentPair.first = nullptr;
+    currentPair.second = nullptr;
+    Cards.clear();
+    Setup();
+}
 
 void GameManager::Randomize() {
     time_t timestamp;
@@ -84,4 +92,7 @@ void GameManager::Randomize() {
             }
         }
     }
+}
+
+GameManager::GameManager() : s_CardsInRow(4), s_CardsInColumn(4) {
 }
