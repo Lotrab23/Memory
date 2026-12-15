@@ -17,6 +17,7 @@ public:
     glm::vec4 GetColor();
     void Hide() {hidden = true;};
     void Show() {hidden = false;};
+    bool IsHidden() const {return hidden;};
 private:
     glm::vec4 color;
     bool hidden {true};

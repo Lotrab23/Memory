@@ -13,16 +13,17 @@
 
 class GameManager {
 public:
-    int s_CardsInRow = 4;
-    int s_CardsInColumn = 4;
+    int s_CardsInRow = 2;
+    int s_CardsInColumn = 2;
     void SquareClicked(int row, int column);
 
     void Setup();
 
     void Randomize();
-    std::vector<std::vector<MemoryCard>> Cards;
+    std::vector<std::vector<MemoryCard*>> Cards;
     std::vector<std::vector<int>> CardIDs;
-    //std::queue<std::pair<int,int>> showedCards;
+private:
+    std::pair<MemoryCard*, MemoryCard*> currentPair;
 };
 
 

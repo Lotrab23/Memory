@@ -41,6 +41,9 @@ int main() {
     if (!glfwInit())
         return -1;
     window = glfwCreateWindow(1920, 1080, "Test", NULL, NULL);
+    int windowWidth;
+    int windowHeight;
+    glfwGetWindowSize(window, &windowWidth, &windowHeight);
     if (!window)
     {
         glfwTerminate();
@@ -92,7 +95,7 @@ int main() {
     glUseProgram(shader);
 
     float sizeMulti = 1.f;
-    glm::mat4 proj = glm::ortho(0.0f, 1920.0f / sizeMulti, 0.0f , 1080.f/sizeMulti);
+    glm::mat4 proj = glm::ortho(0.0f, windowWidth / sizeMulti, 0.0f , windowHeight/sizeMulti);
 
     glm::mat4 model = glm::translate(glm::mat4 (1.0f), glm::vec3(100/ sizeMulti + 50, 100/sizeMulti, 0));
     glm::mat4 mvp = proj * model;
@@ -102,13 +105,16 @@ int main() {
     {
         glUseProgram(shader);
         glBindVertexArray(vao);
+        glfwGetWindowSize(window, &windowWidth, &windowHeight);
+        proj = glm::ortho(0.0f, windowWidth / sizeMulti, 0.0f , windowHeight/sizeMulti);
 
+        glViewport(0, 0, windowWidth, windowHeight);
         for (int i = 0; i < gameManager.s_CardsInRow; i++) {
             for (int j = 0; j < gameManager.s_CardsInColumn; j++) {
-                model = glm::translate(glm::mat4 (1.0f), gameManager.Cards[i][j].position);
+                model = glm::translate(glm::mat4 (1.0f), gameManager.Cards[i][j]->position);
                 mvp = proj * model;
                 GLCall(glUniformMatrix4fv(glGetUniformLocation(shader, "u_MVP"), 1, GL_FALSE, &mvp[0][0]));
-                GLCall(glUniform4f(glGetUniformLocation(shader, "u_Color"), gameManager.Cards[i][j].GetColor()[0], gameManager.Cards[i][j].GetColor()[1], gameManager.Cards[i][j].GetColor()[2], gameManager.Cards[i][j].GetColor()[3]));
+                GLCall(glUniform4f(glGetUniformLocation(shader, "u_Color"), gameManager.Cards[i][j]->GetColor()[0], gameManager.Cards[i][j]->GetColor()[1], gameManager.Cards[i][j]->GetColor()[2], gameManager.Cards[i][j]->GetColor()[3]));
                 glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
             }
         }

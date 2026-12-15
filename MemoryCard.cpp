@@ -51,4 +51,5 @@ glm::vec4 MemoryCard::GetColorFromInt(int num) {
             return glm::vec4(1.f, 0.408f, 0.0f, 1.0f);
             break;
     }
+    return glm::vec4(1.f, 0.408f, 0.0f, 1.0f);;
 }
