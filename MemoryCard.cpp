@@ -51,16 +51,11 @@ void MemoryCard::DisplayNumber(glm::mat4 mvp) {
 
 
 glm::vec4 MemoryCard::GetColorFromInt(int num) {
-
-
-    // 1. Advance hue by the golden angle (137.508 degrees) so colors never cluster
     float hue = std::fmod(num * 137.508f, 360.0f);
 
-    // 2. Slightly vary saturation & brightness every few steps for even stronger contrast
     float saturation = (num % 2 == 0) ? 0.85f : 0.65f;
     float value      = (num % 3 == 0) ? 0.75f : 0.95f;
 
-    // 3. Standard HSV to RGB conversion
     float c = value * saturation;
     float x = c * (1.0f - std::fabs(std::fmod(hue / 60.0f, 2.0f) - 1.0f));
     float m = value - c;
@@ -75,38 +70,4 @@ glm::vec4 MemoryCard::GetColorFromInt(int num) {
 
     return glm::vec4(r + m, g + m, b + m, 1.0f);
 
-
-
-
-
-    /*switch (num) {
-        case 1:
-            return glm::vec4(1.0f, 0.0f, 0.0f, 1.0f);
-            break;
-        case 2:
-            return glm::vec4(0.0f, 1.0f, 0.0f, 1.0f);
-            break;
-        case 3:
-            return glm::vec4(0.0f, 0.0f, 1.0f, 1.0f);
-            break;
-        case 4:
-            return glm::vec4(1.0f, 1.0f, 0.0f, 1.0f);
-            break;
-        case 5:
-            return glm::vec4(0.0f, 1.0f, 1.0f, 1.0f);
-            break;
-        case 6:
-            return glm::vec4(1.0f, 0.0f, 1.0f, 1.0f);
-            break;
-        case 7:
-            return glm::vec4(1.0f, 0.702f, 0.f, 1.0f);
-            break;
-        case 8:
-            return glm::vec4(0.502f, 0.243f, 0.459f, 1.0f);
-            break;
-        case 9:
-            return glm::vec4(1.f, 0.408f, 0.0f, 1.0f);
-            break;
-    }
-    return glm::vec4(1.f, 0.408f, 0.0f, 1.0f);;*/
 }

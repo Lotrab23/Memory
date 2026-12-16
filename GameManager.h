@@ -25,7 +25,11 @@ public:
     std::vector<std::vector<int>> CardIDs;
 
     GameManager();
+    bool GetCompleted(){return Completed;}
 private:
+    void CheckIfCompleted();
+    int pairsDone;
+    bool Completed;
     std::pair<MemoryCard*, MemoryCard*> currentPair;
 };
 
