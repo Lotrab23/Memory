@@ -17,16 +17,19 @@
 #include "InitClass.h"
 #include "GameManager.h"
 
-int leftMargin   = 400;
-int rightMargin  = 150;
-int topMargin    = 150;
-int bottomMargin = 150;
+
+
+static int leftMargin   = 400;
+static int rightMargin  = 150;
+static int topMargin    = 150;
+static int bottomMargin = 150;
 
 GameManager gameManager;
 static glm::vec3 scrollOffset(0.0f, 0.0f, 0.0f);
+
 glm::vec2 mouseToOrthoBottomLeft(double mouseX, double mouseY, float screenW, float screenH, float orthoW, float orthoH) {
     float x = (static_cast<float>(mouseX) / screenW) * orthoW;
-    float y = (1.0f - (static_cast<float>(mouseY) / screenH)) * orthoH; // Flip Y
+    float y = (1.0f - (static_cast<float>(mouseY) / screenH)) * orthoH;
     return glm::vec2(x, y);
 }
 void MouseButtonCallback(GLFWwindow* window, int button, int action, int mods) {
@@ -39,25 +42,17 @@ void MouseButtonCallback(GLFWwindow* window, int button, int action, int mods) {
 
         float adjustedX = pos.x + scrollOffset.x;
         float adjustedY = pos.y + scrollOffset.y;
-
-
         bool insideMargins = (pos.x >= leftMargin && pos.x <= windowWidth - rightMargin) &&
                              (pos.y >= bottomMargin && pos.y <= windowHeight - topMargin);
 
-
         if (insideMargins &&
-            (adjustedX >= 400 && adjustedX <= 390 + 160 * gameManager.s_CardsInRow && static_cast<int>(adjustedX - 400) % 160 <= 150) &&
-            (adjustedY >= 150 && adjustedY <= 140 + 160 * gameManager.s_CardsInColumn && static_cast<int>(adjustedY - 150) % 160 <= 150)) {
-
-            int row = static_cast<int>(adjustedX - 400) / 160;
-            int col = static_cast<int>(adjustedY - 150) / 160;
-            gameManager.SquareClicked(row, col);
-            }
-
-        if ((pos.x >= 400 && pos.x <= 390 + 160 * gameManager.s_CardsInRow && static_cast<int>(pos.x - 400) % 160 <= 150) && (pos.y >= 150 && pos.y <= 140 + 160 * gameManager.s_CardsInColumn && static_cast<int>(pos.y - 150) % 160 <= 150)) {
-
+            (adjustedX >= 400 && adjustedX <= 390 + 160 * gameManager.m_Columns && static_cast<int>(adjustedX - 400) % 160 <= 150) &&
+            (adjustedY >= 150 && adjustedY <= 140 + 160 * gameManager.m_Rows && static_cast<int>(adjustedY - 150) % 160 <= 150))
+        {
+            int col = static_cast<int>(adjustedX - 400) / 160;
+            int row = static_cast<int>(adjustedY - 150) / 160;
+            gameManager.SquareClicked(col, row);
         }
-
     }
 }
 void DrawOutlinedText(ImDrawList* drawList, ImFont* font, float fontSize, ImVec2 pos, ImU32 textColor, ImU32 outlineColor, const char* text, float thickness = 1.5f) {
@@ -100,15 +95,10 @@ int main() {
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui::StyleColorsDark();
 
-
-
-
     int scissorX = leftMargin;
     int scissorY = bottomMargin;
     int scissorW = windowWidth - leftMargin - rightMargin;
     int scissorH = windowHeight - topMargin - bottomMargin;
-
-
 
     glEnable(GL_SCISSOR_TEST);
     glScissor(scissorX, scissorY, scissorW, scissorH);
@@ -137,7 +127,6 @@ int main() {
         0, 1, 2,
         2, 3, 0
     };
-
 
     GLuint ebo;
     glGenBuffers(1, &ebo);
@@ -183,8 +172,8 @@ int main() {
         int scissorH = windowHeight - topMargin - bottomMargin;
         glEnable(GL_SCISSOR_TEST);
         glScissor(scissorX, scissorY, scissorW, scissorH);
-        for (int i = 0; i < gameManager.s_CardsInRow; i++) {
-            for (int j = 0; j < gameManager.s_CardsInColumn; j++) {
+        for (int i = 0; i < gameManager.m_Columns; i++) {
+            for (int j = 0; j < gameManager.m_Rows; j++) {
                 model = glm::translate(glm::mat4 (1.0f), gameManager.Cards[i][j]->position - scrollOffset);
                 mvp = proj * model;
                 GLCall(glUniformMatrix4fv(glGetUniformLocation(shader, "u_MVP"), 1, GL_FALSE, &mvp[0][0]));
@@ -192,7 +181,6 @@ int main() {
                 glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
 
                 gameManager.Cards[i][j]->DisplayNumber(mvp);
-
             }
         }
         glDisable(GL_SCISSOR_TEST);
@@ -208,7 +196,6 @@ int main() {
             if (NewGameCollumns != 0 && NewGameRows != 0) {
                 gameManager.NewGame(NewGameRows, NewGameCollumns);
             }
-
         }
         ImGui::End();
 
@@ -225,8 +212,8 @@ int main() {
         float a;
         ImGui::End();
 
-        float gridWidth  = 160.0f * gameManager.s_CardsInRow - 10.0f;
-        float gridHeight = 160.0f * gameManager.s_CardsInColumn - 10.0f;
+        float gridWidth  = 160.0f * gameManager.m_Columns - 10.0f;
+        float gridHeight = 160.0f * gameManager.m_Rows - 10.0f;
 
         float maxScrollX = std::max(0.0f, gridWidth - (float)scissorW);
         float maxScrollY = std::max(0.0f, gridHeight - (float)scissorH);
@@ -260,12 +247,10 @@ int main() {
             );
 
             glm::vec4 clipPos = proj * gridCenterWorld;
-            glm::vec3 ndc = glm::vec3(clipPos) / clipPos.w;
+            glm::vec3 textOffset = glm::vec3(clipPos) / clipPos.w;
             ImVec2 screenSize = ImGui::GetIO().DisplaySize;
-            float screenX = (ndc.x + 1.0f) * 0.5f * screenSize.x;
-            screenX = viewport->WorkPos.x + viewport->WorkSize.x * 0.5f;
-            float screenY = (1.0f - ndc.y) * 0.5f * screenSize.y;
-            screenY = viewport->WorkPos.y + viewport->WorkSize.y * 0.5f;
+            float screenX = viewport->WorkPos.x + viewport->WorkSize.x * 0.5f;
+            float screenY = viewport->WorkPos.y + viewport->WorkSize.y * 0.5f;
             const char* message = "YOU WIN!";
             ImFont* font = ImGui::GetFont();
             ImVec2 textSize = font->CalcTextSizeA(winFontSize, FLT_MAX, 0.0f, message);
