@@ -28,11 +28,11 @@ void MemoryCard::DisplayNumber(glm::mat4 mvp) {
         ImFont* font = ImGui::GetFont();
         glm::vec4 clipPos = mvp * glm::vec4(75.0f, 75.0f, 0.0f, 1.0f);
 
-        glm::vec3 ndc = glm::vec3(clipPos) / clipPos.w;
+        glm::vec3 textOffset = glm::vec3(clipPos) / clipPos.w;
 
         ImVec2 screenSize = ImGui::GetIO().DisplaySize;
-        float screenX = (ndc.x + 1.0f) * 0.5f * screenSize.x;
-        float screenY = (1.0f - ndc.y) * 0.5f * screenSize.y;
+        float screenX = (textOffset.x + 1.0f) * 0.5f * screenSize.x;
+        float screenY = (1.0f - textOffset.y) * 0.5f * screenSize.y;
 
         std::string label = std::to_string(cardId);
         ImVec2 textSize = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, label.c_str());

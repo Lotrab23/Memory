@@ -9,13 +9,14 @@
 #include <map>
 #include <ostream>
 #include <random>
+#include <stdlib.h>
 
-GameManager::GameManager() : s_CardsInRow(4), s_CardsInColumn(4) {
+GameManager::GameManager() : m_Columns(4), m_Rows(4) {
 }
 
 
-void GameManager::SquareClicked(int row, int column) {
-    if (Cards[row][column]->IsHidden()) {
+void GameManager::SquareClicked(int column, int row) {
+    if (Cards[column][row]->IsHidden()) {
         if (currentPair.second != nullptr) {
             if (currentPair.first->cardId != currentPair.second->cardId) {
                 currentPair.first->Hide();
@@ -24,15 +25,15 @@ void GameManager::SquareClicked(int row, int column) {
             currentPair.first = nullptr;
             currentPair.second = nullptr;
         }
-        Cards[row][column]->Show();
+        Cards[column][row]->Show();
         if (currentPair.first == nullptr) {
-            currentPair.first = Cards[row][column];
+            currentPair.first = Cards[column][row];
         }
         else if (currentPair.second == nullptr) {
-            currentPair.second = Cards[row][column];
+            currentPair.second = Cards[column][row];
             if (currentPair.first->cardId == currentPair.second->cardId) {
                 pairsDone++;
-                if (pairsDone == s_CardsInRow * s_CardsInColumn / 2) {
+                if (pairsDone == m_Columns * m_Rows / 2) {
                     Completed = true;
                 }
             }
@@ -42,10 +43,10 @@ void GameManager::SquareClicked(int row, int column) {
 }
 
 void GameManager::Setup() {
-    CardIDs = std::vector<std::vector<int>> (s_CardsInRow,std::vector<int>(s_CardsInColumn, 0));
-    for (int row = 0; row < s_CardsInRow; row++) {
+    CardIDs = std::vector<std::vector<int>> (m_Columns,std::vector<int>(m_Rows, 0));
+    for (int row = 0; row < m_Columns; row++) {
         Cards.emplace_back();
-        for (int column = 0; column < s_CardsInColumn; column++) {
+        for (int column = 0; column < m_Rows; column++) {
             Cards[row].push_back(new MemoryCard());
         }
     }
@@ -53,8 +54,8 @@ void GameManager::Setup() {
 
     Randomize();
 
-    for (int row = 0; row < s_CardsInRow; row++) {
-        for (int column = 0; column < s_CardsInColumn; column++) {
+    for (int row = 0; row < m_Columns; row++) {
+        for (int column = 0; column < m_Rows; column++) {
             Cards[row][column]->position = glm::vec3(250+ 150 * (row+1) + (10*(row)), (150 * (column+1)) + (10*(column)), 0);
             Cards[row][column]->cardId = CardIDs[row][column];
             Cards[row][column]->SetColor();
@@ -65,8 +66,8 @@ void GameManager::Setup() {
 void GameManager::NewGame(int NewGameRows, int NewGameColumns) {
     pairsDone = 0;
     Completed = false;
-    s_CardsInColumn = NewGameRows;
-    s_CardsInRow = NewGameColumns;
+    m_Rows = NewGameRows;
+    m_Columns = NewGameColumns;
     currentPair.first = nullptr;
     currentPair.second = nullptr;
     Cards.clear();
@@ -78,18 +79,21 @@ void GameManager::Randomize() {
     time(&timestamp);
     std::default_random_engine generator;
     generator.seed(timestamp);
-    int possibleNumbers = s_CardsInRow * s_CardsInColumn / 2;
+    std::uniform_int_distribution<int> seedRandomizer(1,200);
+    generator.seed(timestamp * seedRandomizer(generator));
+    int possibleNumbers = m_Columns * m_Rows / 2;
     std::uniform_int_distribution<int> distribution(1, possibleNumbers);
 
     std::map<int, int> generated;
     for (int i = 1; i <= possibleNumbers; i++) {
         generated[i] = 0;
     }
-    for (int i = 0; i < s_CardsInRow; i++) {
-        for (int j = 0; j < s_CardsInColumn; j++) {
+    srand(time(0));
+    for (int i = 0; i < m_Columns; i++) {
+        for (int j = 0; j < m_Rows; j++) {
             while (true)
             {
-                int roll = distribution(generator);
+                int roll = rand() % (possibleNumbers) + 1;
                 if (generated.find(roll)->second == 2) {
                 }
                 else {

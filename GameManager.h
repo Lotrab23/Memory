@@ -13,9 +13,9 @@
 
 class GameManager {
 public:
-    int s_CardsInRow;
-    int s_CardsInColumn;
-    void SquareClicked(int row, int column);
+    int m_Columns;
+    int m_Rows;
+    void SquareClicked(int column, int row);
 
     void Setup();
     void NewGame(int NewGameRows, int NewGameColumns);
